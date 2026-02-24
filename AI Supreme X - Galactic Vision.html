@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Supreme X | Galactic Vision - Save System</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Plus+Jakarta+Sans:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --p: #3b82f6; --bg: #020617; --card: rgba(15, 23, 42, 0.8);
+            --text: #f1f5f9; --gold: #fbbf24; --neon: #00f2ff;
+        }
+        .vip-active {
+            --p: #ff00ff; --bg: #050010; --neon: #ff00ff;
+            background: linear-gradient(45deg, #050010, #1a0033) fixed !important;
+        }
+        * { box-sizing: border-box; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; margin: 0; background: var(--bg); color: var(--text);
+            display: flex; height: 100vh; overflow: hidden;
+        }
+        .sidebar { width: 320px; background: rgba(0,0,0,0.4); border-right: 1px solid rgba(255,255,255,0.1); padding: 25px; display: flex; flex-direction: column; backdrop-filter: blur(20px); }
+        .nav-btn { width: 100%; padding: 15px; background: none; border: none; color: var(--text); text-align: left; cursor: pointer; border-radius: 12px; margin-bottom: 5px; display: flex; align-items: center; gap: 10px; font-weight: 500; }
+        .nav-btn:hover { background: rgba(255,255,255,0.1); color: var(--neon); }
+        .nav-active { background: var(--p) !important; color: white !important; box-shadow: 0 0 20px var(--p); }
+        .main { flex: 1; padding: 40px; overflow-y: auto; }
+        .card { background: var(--card); border-radius: 24px; padding: 30px; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 25px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        
+        .checkin-banner {
+            background: linear-gradient(90deg, rgba(59, 130, 246, 0.2), transparent);
+            padding: 15px; border-radius: 15px; border-left: 4px solid var(--p);
+            margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .pet-zone { text-align: center; padding: 20px; border-radius: 20px; background: rgba(255,255,255,0.03); margin-bottom: 25px; border: 1px dashed var(--p); }
+        #pet-emoji { font-size: 80px; filter: drop-shadow(0 0 20px var(--p)); animation: float 3s infinite ease-in-out; }
+        @keyframes float { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-15px) rotate(5deg); } }
+        
+        textarea { width: 100%; height: 200px; background: rgba(0,0,0,0.5); border: 2px solid #1e293b; border-radius: 20px; color: white; padding: 20px; font-size: 1.1rem; line-height: 1.6; outline: none; }
+        .btn-action { padding: 12px 25px; border-radius: 15px; border: none; font-weight: 700; cursor: pointer; font-family: 'Orbitron', sans-serif; }
+        .btn-blue { background: var(--p); color: white; }
+        .btn-neon { background: var(--neon); color: black; box-shadow: 0 0 20px var(--neon); }
+        
+        .reset-link { font-size: 10px; color: #475569; cursor: pointer; margin-top: 10px; text-decoration: underline; text-align: center;}
+    </style>
+</head>
+<body id="main-body">
+
+<aside class="sidebar">
+    <h2 style="font-family: 'Orbitron'; color: var(--neon); text-align: center;">SUPREME X</h2>
+    
+    <div class="pet-zone">
+        <div id="pet-emoji">🤖</div>
+        <div id="vip-status" style="font-size: 10px; color: var(--gold); margin-top: 10px; display: none;">CORE-DRIVE VIP ACTIVE</div>
+    </div>
+
+    <div style="display: flex; justify-content: space-around; margin-bottom: 30px; font-weight: bold;">
+        <div style="text-align: center;"><small style="opacity: 0.5;">XU</small><br><span id="uCoins" style="color:var(--gold)">0</span></div>
+        <div style="text-align: center;"><small style="opacity: 0.5;">RANK</small><br><span id="uRank">Sơ Cấp</span></div>
+    </div>
+
+    <nav>
+        <button class="nav-btn nav-active" onclick="App.tab('lab', this)">🧠 Lab Phân Tích</button>
+        <button class="nav-btn" onclick="App.tab('store', this)">🛒 Store Vật Phẩm</button>
+    </nav>
+
+    <div class="reset-link" onclick="App.resetData()">Xóa dữ liệu vĩnh viễn</div>
+</aside>
+
+<main class="main">
+    <div id="tab-lab">
+        <div id="daily-zone" class="checkin-banner">
+            <div>
+                <b style="color: var(--neon)">QUÀ TẶNG:</b>
+                <span id="daily-msg"> Điểm danh nhận 50 Xu!</span>
+            </div>
+            <button class="btn-action btn-blue" id="btn-checkin" onclick="App.dailyCheckIn()" style="padding: 8px 15px; font-size: 12px;">ĐIỂM DANH</button>
+        </div>
+
+        <div class="card">
+            <h1 style="margin-top:0; font-family: 'Orbitron';">Cognitive Lab</h1>
+            <textarea id="essayInput" placeholder="Dán bài luận để phân tích..."></textarea>
+            <div style="margin-top: 25px; display: flex; gap: 20px;">
+                <button class="btn-action btn-blue" onclick="App.analyze()">PHÂN TÍCH</button>
+                <button id="vip-btn" class="btn-action btn-neon" onclick="App.buyVip()">MỞ KHÓA VIP (1000 XU)</button>
+            </div>
+        </div>
+
+        <div id="res-box" class="card" style="display:none; border-left: 10px solid var(--neon);">
+            <h2 id="resScore" style="margin:0; font-size: 3rem;">0</h2>
+            <p id="resFeedback"></p>
+        </div>
+
+        <div class="card">
+            <canvas id="chart" height="100"></canvas>
+        </div>
+    </div>
+
+    <div id="tab-store" style="display:none;">
+        <h1 style="font-family: 'Orbitron';">Galactic Store</h1>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+            <div class="card" style="text-align:center;">
+                <div style="font-size:40px">🐉</div>
+                <h3>Rồng Thần</h3>
+                <button class="btn-action btn-blue" onclick="App.buyItem('🐉', 200)" style="width:100%">200 Xu</button>
+            </div>
+            <div class="card" style="text-align:center;">
+                <div style="font-size:40px">🌌</div>
+                <h3>Tinh Vân</h3>
+                <button class="btn-action btn-blue" onclick="App.buyItem('🌌', 300)" style="width:100%">300 Xu</button>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+const App = {
+    user: { 
+        coins: 0, 
+        history: [], 
+        isVip: false, 
+        pet: '🤖', 
+        rank: 'Sơ Cấp',
+        lastCheckIn: null 
+    },
+
+    init() {
+        this.loadData();
+        this.updateUI();
+        this.drawChart();
+        this.checkDailyButton();
+    },
+
+    // LƯU DỮ LIỆU
+    saveData() {
+        localStorage.setItem('supremeX_User', JSON.stringify(this.user));
+    },
+
+    // TẢI DỮ LIỆU
+    loadData() {
+        const saved = localStorage.getItem('supremeX_User');
+        if (saved) {
+            this.user = JSON.parse(saved);
+            if (this.user.isVip) this.applyVipUI();
+        }
+    },
+
+    resetData() {
+        if(confirm("Xác nhận xóa toàn bộ dữ liệu?")) {
+            localStorage.removeItem('supremeX_User');
+            location.reload();
+        }
+    },
+
+    dailyCheckIn() {
+        const today = new Date().toDateString();
+        if (this.user.lastCheckIn === today) return;
+        
+        this.user.coins += 50;
+        this.user.lastCheckIn = today;
+        
+        this.saveData();
+        this.checkDailyButton();
+        confetti({ particleCount: 150, origin: { y: 0.6 }, colors: ['#fbbf24'] });
+        this.updateUI();
+    },
+
+    checkDailyButton() {
+        const today = new Date().toDateString();
+        if (this.user.lastCheckIn === today) {
+            document.getElementById('daily-msg').innerText = " Đã nhận quà hôm nay. Hẹn gặp lại bạn!";
+            document.getElementById('btn-checkin').style.display = "none";
+        }
+    },
+
+    analyze() {
+        const text = document.getElementById('essayInput').value;
+        if(text.length < 20) return alert("Nội dung quá ngắn!");
+        
+        let score = 60 + Math.floor(Math.random() * 40);
+        this.user.coins += 20;
+        this.user.history.unshift({ s: score, t: new Date().toLocaleTimeString() });
+        
+        document.getElementById('res-box').style.display = 'block';
+        document.getElementById('resScore').innerText = score + " PTS";
+        document.getElementById('resFeedback').innerText = "Lập luận sắc bén! +20 Xu.";
+        
+        this.saveData();
+        this.updateUI(); 
+        this.drawChart();
+    },
+
+    buyVip() {
+        if(this.user.coins < 1000) return alert("Bạn cần thêm Xu!");
+        this.user.coins -= 1000;
+        this.user.isVip = true;
+        this.user.rank = "Galactic Master";
+        this.applyVipUI();
+        this.saveData();
+        this.updateUI();
+    },
+
+    applyVipUI() {
+        document.getElementById('main-body').classList.add('vip-active');
+        document.getElementById('vip-status').style.display = 'block';
+        document.getElementById('vip-btn').style.display = 'none';
+    },
+
+    buyItem(emoji, price) {
+        if(this.user.coins < price) return alert("Không đủ Xu!");
+        this.user.coins -= price;
+        this.user.pet = emoji;
+        this.saveData();
+        this.updateUI();
+    },
+
+    tab(id, btn) {
+        document.getElementById('tab-lab').style.display = id === 'lab' ? 'block' : 'none';
+        document.getElementById('tab-store').style.display = id === 'store' ? 'block' : 'none';
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('nav-active'));
+        btn.classList.add('nav-active');
+    },
+
+    updateUI() {
+        document.getElementById('uCoins').innerText = this.user.coins;
+        document.getElementById('uRank').innerText = this.user.rank;
+        document.getElementById('pet-emoji').innerText = this.user.pet;
+    },
+
+    drawChart() {
+        const ctx = document.getElementById('chart').getContext('2d');
+        if(window.vX) window.vX.destroy();
+        window.vX = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: this.user.history.map(h => h.t).reverse(),
+                datasets: [{
+                    label: 'Chỉ số IQ',
+                    data: this.user.history.map(h => h.s).reverse(),
+                    borderColor: '#00f2ff',
+                    backgroundColor: 'rgba(0, 242, 255, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: { responsive: true, scales: { y: { beginAtZero: true, max: 100 } } }
+        });
+    }
+};
+App.init();
+</script>
+</body>
+</html>
